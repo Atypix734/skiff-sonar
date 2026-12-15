@@ -2,12 +2,24 @@ name: Build Skiff Sonar Firmware
 
 on:
   workflow_dispatch:
+    inputs:
+      model:
+        description: 'SMK-37 Hardware Model'
+        required: true
+        default: 'elite'
+        type: choice
+        options:
+          - elite
+          - pro
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout skiff-sonar patch
+      - name: Checkout skiff-sonar
         uses: actions/checkout@v4
 
       - name: Install Python build dependencies
@@ -19,7 +31,7 @@ jobs:
             https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
           git -C "$HOME/fw-AC79_AIoT_SDK" sparse-checkout set cpu/wl82/tools
 
-      - name: Clone upstream skiff (2.8) and apply patch
+      - name: Clone upstream skiff (v2.8) and apply patch
         run: |
           git clone --depth 1 --branch v2.8 https://github.com/illuminus5/skiff /tmp/skiff
           cd /tmp/skiff
@@ -29,11 +41,25 @@ jobs:
         run: |
           cd /tmp/skiff
           ./tools/get_toolchain.sh
-          FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
+          if [ "${{ github.event.inputs.model }}" = "pro" ]; then
+            FELUCCA_CAST=0 ./build.sh --board smk37
+          else
+            FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
+          fi
+
+      - name: Commit compiled .fwsc to builds/ for direct WebMIDI flashing
+        run: |
+          mkdir -p builds
+          cp /tmp/skiff/build/*.fwsc builds/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add builds/*.fwsc
+          git commit -m "Build ${{ github.event.inputs.model }} firmware (${{ github.run_id }})" || exit 0
+          git push
 
       - name: Upload compiled firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: skiff-smk37-elite-firmware
+          name: skiff-smk37-${{ github.event.inputs.model }}-firmware
           path: /tmp/skiff/build/*.fwsc
           retention-days: 7
