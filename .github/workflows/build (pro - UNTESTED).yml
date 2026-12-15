@@ -19,9 +19,9 @@ jobs:
             https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
           git -C "$HOME/fw-AC79_AIoT_SDK" sparse-checkout set cpu/wl82/tools
 
-      - name: Clone upstream skiff and apply patch
+      - name: Clone upstream skiff (2.8) and apply patch
         run: |
-          git clone https://github.com/illuminus5/skiff /tmp/skiff
+          git clone --depth 1 --branch v2.8 https://github.com/illuminus5/skiff /tmp/skiff
           cd /tmp/skiff
           git apply "$GITHUB_WORKSPACE/smk37-sonar.patch"
 
