@@ -1,2 +1,71 @@
 # skiff-sonar
-Adds bluetooth midi and a DAW mode to skiff.
+A patch that adds bluetooth midi and a DAW mode to [skiff](https://github.com/illuminus5/skiff) for the M-Vave SMK-37. Does NOT work on Skiff for the the M-Vave FM-1. Only tested with SMK-37 Elite; SMK-37 Pro untested.
+
+## Features
+- **Synced Dual Start (`SEQ PLAY` hold >= 0.4 s):** Launches both the SMK-37 and FM-1 sequencers in phase using dynamic BLE queue-delta latency compensation (`ble_tx_delta_ms`).
+- **DAW Mode Soloing (`KNOB BANK + BT`):** Keeps your SMK-37 backing sequence playing internally while routing live keys, Channel 10 drum pads (`notes 36–51`), wheels, faders, and encoders exclusively to the FM-1.
+- **In-Playback Bluetooth Control (`PATCH + BT`):** Allows enabling the Bluetooth radio and connecting as host or device.
+
+## Usage & Controls
+
+### 1. Connecting via Bluetooth
+1. Press **PATCH + BT** to open the Bluetooth menu (works even while a sequence is actively playing).
+2. Turn **Radio** to **ON** using **K5** or **OCT+**
+3. Scroll using **K4** and make sure mode is set to **CONNECT OUT**.
+4. Select your target device from the list at the bottom of the menu, and turn **K5** or **OCT+** to link.
+5. Press **OCT-** to exit back to the main screen.
+
+### 2. Switching Modes & Controls
+- **DAW Mode (`KNOB BANK + BT`):** Toggles DAW Mode on or off.
+  - **Keys & Wheels:** Mutes the SMK-37's internal key voices and routes live keys, pitch bend, mod wheel, and sustain pedal exclusively to the connected BLE MIDI device (FM-1) while any running SMK-37 backing sequence continues playing locally.
+  - **16 Pads:** Sends GM drum notes (`36–51`) on **MIDI Channel 10**.
+  - **Faders & Knobs:** Sends MIDI CCs on **MIDI Channel 2** (with **FADER BANK** switching fader CC banks).
+  - **Scale & Arpeggiator:**  Tap **SCALE** or **ARP** to get to skiff's scale/chord and arpeggiator menus, which work for midi signals. You can still reach skiff's settings menu by holding **PATCH**
+  - **Return to DAW Screen:** Briefly tap **PATCH** while in DAW Mode if you navigated to another page.
+- **Drum Pad Mode (`FADER BANK + BT`):** Toggles the 16 pads between step-sequencer entry (`STEPS`) and live pad performance (`DRUMS`) on the active track's MIDI channel.
+- **Synced Dual Start (Hold `SEQ PLAY`):** Launches both the SMK-37 and FM-1 sequencers simultaneously in phase using BLE queue-delta latency compensation. A short tap stops playback normally.
+
+## How to Build
+Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack binaries, build the firmware locally:
+
+### Bash (Linux / macOS / WSL)
+1. Clone the upstream repository:
+   ```bash
+   git clone https://github.com/illuminus5/skiff
+   cd skiff
+   ```
+2. Apply the patch:
+   ```bash
+   git apply /path/to/smk37-ble-dualplay.patch
+   ```
+3. Build the firmware package:
+   ```bash
+   FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
+   ```
+
+### PowerShell (Windows)
+> **Prerequisite:** Install [Git for Windows](https://git-scm.com/download/win) (which includes `git` and Git Bash) or Windows Subsystem for Linux (**WSL**) to execute the JieLi AC791N build script.
+
+1. Clone the upstream repository:
+   ```powershell
+   git clone https://github.com/illuminus5/skiff
+   Set-Location skiff
+   ```
+2. Apply the patch:
+   ```powershell
+   git apply C:\path\to\smk37-ble-dualplay.patch
+   ```
+3. Build the firmware package via WSL or Git Bash:
+   ```powershell
+   # Option A - Using WSL:
+   wsl bash -c "FELUCCA_CAST=0 ./build.sh --board smk37 --model elite"
+
+   # Option B - Using Git Bash:
+   & "C:\Program Files\Git\bin\bash.exe" -c "FELUCCA_CAST=0 ./build.sh --board smk37 --model elite"
+   ```
+
+## Flashing
+Once compiled, flash `build/skiff-smk37-elite.fwsc` to your SMK-37 Elite using `m-flasher` and power-cycle the unit.
+
+## License
+Licensed under the **GNU General Public License v3.0 (GPL-3.0)** to match upstream `illuminus5/skiff`.
