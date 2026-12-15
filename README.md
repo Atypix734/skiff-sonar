@@ -28,49 +28,37 @@ A patch that adds bluetooth midi and a DAW mode to [skiff](https://github.com/il
 - **Synced Dual Start (Hold `SEQ PLAY`):** Launches both the SMK-37 and FM-1 sequencers simultaneously in phase using BLE queue-delta latency compensation. A short tap stops playback normally.
 
 ## How to Build
-Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack binaries, apply `smk37-sonar.patch` and compile locally after setting up the JieLi AC791N toolchain per upstream `SMK37.md`.
+Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack binaries, this repository builds `skiff-smk37-elite.fwsc` directly from upstream source using `smk37-sonar.patch`.
 
-### Bash (Linux / macOS / WSL)
+### Option 1: One-Click Cloud Build (Recommended for Windows — Zero Setup)
+Uses GitHub Actions (`.github/workflows/build.yaml`) to compile the firmware on a free GitHub Linux runner in ~60 seconds. No WSL, Python, Git, or compiler installation required.
+
+1. Click **Fork** in the top-right corner of [`Atypix734/skiff-sonar`](https://github.com/Atypix734/skiff-sonar) to create a copy on your GitHub account.
+2. In your forked repository, open the **Actions** tab and click **I understand my workflows, go ahead and enable them** (if prompted).
+3. Select **Build Skiff Sonar Firmware** in the left sidebar, then click **Run workflow** -> **Run workflow**.
+4. Wait ~60 seconds for the green checkmark, click the completed workflow run, and download **`skiff-smk37-elite-firmware`** under **Artifacts**.
+5. Extract the `.zip` archive to get `skiff-smk37-elite.fwsc`.
+
+### Option 2: Local Build (Linux / macOS)
 1. Clone the upstream repository and apply the patch:
    ```bash
    git clone https://github.com/illuminus5/skiff
    cd skiff
    git apply /path/to/smk37-sonar.patch
    ```
-2. Install the two required Python build dependencies (`Pillow` and `fonttools`) and compile:
-   
-  - **Option A — Debian / Ubuntu / WSL (system packages, no venv needed):**
+2. Install the JieLi toolchain and required Python packages (`Pillow` and `fonttools`), then compile:
    ```bash
+   # Debian / Ubuntu (system packages, no venv needed):
+   ./tools/get_toolchain.sh
    sudo apt install -y python3-pil python3-fonttools
    FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
-   ```
 
-  - **Option B — Any Linux / macOS (isolated local venv):**
-   ``` bash
+   # Any Linux / macOS (isolated local venv):
+   ./tools/get_toolchain.sh
    python3 -m venv .venv && .venv/bin/pip install Pillow fonttools
    PATH="$PWD/.venv/bin:$PATH" FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
    ```
-
-### PowerShell (Windows)
-> **Prerequisite:** Install [Git for Windows](https://git-scm.com/download/win) (includes `git` and Git Bash) or Windows Subsystem for Linux (**WSL**) with a Linux distro installed (`wsl --install`).
-
-1. Clone the upstream repository and apply the patch:
-   ```powershell
-   git clone https://github.com/illuminus5/skiff
-   Set-Location skiff
-   git apply C:\path\to\smk37-sonar.patch
-   ```
-2. Install `Pillow` and `fonttools` and compile using **either** Git Bash or WSL:
-
-   - **Option A — Using Git Bash (Recommended on Windows):**
-   ```powershell
-   & "C:\Program Files\Git\bin\bash.exe" -c './tools/get_toolchain.sh && python -m venv .venv && cp .venv/Scripts/python.exe .venv/Scripts/python3.exe && .venv/Scripts/pip install Pillow fonttools && PATH="$PWD/.venv/Scripts:$PATH" FELUCCA_CAST=0 ./build.sh --board smk37 --model elite'
-   ```
-
-   - **Option B — Using WSL (if you have Ubuntu/Debian installed in WSL):**
-   ```powershell
-   wsl -e bash -c './tools/get_toolchain.sh && sudo apt install -y python3-pil python3-fonttools && FELUCCA_CAST=0 ./build.sh --board smk37 --model elite'
-   ```
+   The compiled firmware is saved to `build/skiff-smk37-elite.fwsc`.
 
 ## Flashing
 Once compiled, flash `build/skiff-smk37-elite.fwsc` to your SMK-37 Elite using [`M-Flasher`](https://github.com/jvitkauskas/m-flasher) and power-cycle the unit.
