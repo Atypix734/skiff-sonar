@@ -1,0 +1,33 @@
+name: Build Skiff Sonar Firmware
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout skiff-sonar patch
+        uses: actions/checkout@v4
+
+      - name: Install Python build dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3-pil python3-fonttools
+
+      - name: Clone upstream skiff and apply patch
+        run: |
+          git clone https://github.com/illuminus5/skiff /tmp/skiff
+          cd /tmp/skiff
+          git apply "$GITHUB_WORKSPACE/smk37-sonar.patch"
+
+      - name: Download JieLi toolchain and compile firmware
+        run: |
+          cd /tmp/skiff
+          ./tools/get_toolchain.sh
+          FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
+
+      - name: Upload compiled firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: skiff-smk37-elite-firmware
+          path: /tmp/skiff/build/skiff-smk37-elite.fwsc
+          retention-days: 7
