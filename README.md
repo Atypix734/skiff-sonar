@@ -30,7 +30,7 @@ A patch that adds bluetooth midi and a DAW mode to [skiff](https://github.com/il
 ## How to Build
 Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack binaries, this repository builds `skiff-smk37-elite.fwsc` directly from upstream source using `smk37-sonar.patch`.
 
-### Option 1: One-Click Cloud Build (Recommended for Windows — Zero Setup)
+### Option 1: One-Click Cloud Build (Recommended for — Zero Setup)
 Uses GitHub Actions (`.github/workflows/build.yaml`) to compile the firmware on a free GitHub Linux runner in ~60 seconds. No WSL, Python, Git, or compiler installation required.
 
 1. Click **Fork** in the top-right corner of [`Atypix734/skiff-sonar`](https://github.com/Atypix734/skiff-sonar) to create a copy on your GitHub account.
@@ -39,7 +39,7 @@ Uses GitHub Actions (`.github/workflows/build.yaml`) to compile the firmware on 
 4. Wait ~60 seconds for the green checkmark, click the completed workflow run, and download **`skiff-smk37-elite-firmware`** under **Artifacts**.
 5. Extract the `.zip` archive to get `skiff-smk37-elite.fwsc`.
 
-### Option 2: Local Build (Linux / macOS)
+### Option 2: Local Build (Linux / macOS. Does not support windows (yet))
 1. Clone the upstream repository and apply the patch:
    ```bash
    git clone https://github.com/illuminus5/skiff
