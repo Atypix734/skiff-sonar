@@ -1,3 +1,5 @@
-theme: jekyll-theme-slate
+remote_theme: pages-themes/slate@v0.2.0
+plugins:
+- jekyll-remote-theme # add this line to the plugins list if you already have one
 title: Sonar (for skiff)
 description: Bluetooth MIDI & DAW mode firmware patch for the M-Vave SMK-37
