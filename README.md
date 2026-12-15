@@ -1,7 +1,7 @@
 # skiff-sonar
 A patch that adds bluetooth midi and a DAW mode to [skiff](https://github.com/illuminus5/skiff) for the M-Vave SMK-37. Does NOT work on Skiff for the the M-Vave FM-1. Only tested with SMK-37 Elite; SMK-37 Pro untested. 
 
-**[v1.0 OF SKIFF SONAR](http://github.com/Atypix734/skiff-sonar/releases/tag/v1.0.0) ONLY TESTED WITH [SKIFF 2.8](https://github.com/illuminus5/skiff/releases/tag/v2.8)!** Unknown if later versions of skiff will patch with later versions of skiff-sonar.
+**[v1.0 OF SKIFF SONAR](https://github.com/Atypix734/skiff-sonar/releases/tag/v1.0_BETA) ONLY TESTED WITH [SKIFF 2.8](https://github.com/illuminus5/skiff/releases/tag/v2.8)!** Unknown if later versions of skiff will patch with later versions of skiff-sonar.
 
 ## Features
 - **Synced Dual Start (`SEQ PLAY` hold >= 0.4 s):** Launches both the SMK-37 and FM-1 sequencers in phase using dynamic BLE queue-delta latency compensation (`ble_tx_delta_ms`).
