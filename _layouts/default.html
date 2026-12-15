@@ -25,12 +25,6 @@
         <p>Build in GitHub Actions and stream the resulting <code>.fwsc</code> directly to your SMK-37 over USB MIDI in Chrome or Edge—no file downloads required.</p>
 
         <div class="webmidi-flasher">
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button id="btn-cloud-build" type="button">2A. Trigger Cloud Build &amp; Auto-Load</button>
-            <button id="btn-load-latest" type="button" style="background:#1f6feb; border-color:#388bfd;">2B. Load Latest Built Firmware</button>
-            <button id="btn-download-fwsc" type="button" disabled style="background:#30363d; border-color:#484f58;">Download Loaded .fwsc</button>
-          </div>
-          
           <label for="gh-repo">1. GitHub Repository (<code>owner/repo</code>)</label>
           <input id="gh-repo" type="text" placeholder="Atypix734/skiff-sonar">
           
@@ -46,6 +40,7 @@
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button id="btn-cloud-build" type="button">2A. Trigger Cloud Build &amp; Auto-Load</button>
             <button id="btn-load-latest" type="button" style="background:#1f6feb; border-color:#388bfd;">2B. Load Latest Built Firmware</button>
+            <button id="btn-download-fwsc" type="button" disabled style="background:#30363d; border-color:#484f58;">Download Loaded .fwsc</button>
           </div>
 
           <hr style="border-color:#30363d; margin:18px 0;">
@@ -70,14 +65,12 @@
 
     <script>
       (function () {
-        const buildBtn = document.getElementById('btn-cloud-build');
-        const loadLatestBtn = document.getElementById('btn-load-latest');
-        const downloadBtn = document.getElementById('btn-download-fwsc');
         const repoInput = document.getElementById('gh-repo');
         const modelSelect = document.getElementById('gh-model');
         const tokenInput = document.getElementById('gh-token');
         const buildBtn = document.getElementById('btn-cloud-build');
         const loadLatestBtn = document.getElementById('btn-load-latest');
+        const downloadBtn = document.getElementById('btn-download-fwsc');
         const connectBtn = document.getElementById('btn-connect');
         const outSelect = document.getElementById('midi-out');
         const flashBtn = document.getElementById('btn-flash');
@@ -127,25 +120,25 @@
         }
 
         loadLatestBtn.addEventListener('click', async () => {
-       try {
-         await fetchFirmwareFromRepo(repoInput.value.trim(), targetFilename());
-       } catch (err) {
-         setStatus(err.message);
-       }
-     });
+          try {
+            await fetchFirmwareFromRepo(repoInput.value.trim(), targetFilename());
+          } catch (err) {
+            setStatus(err.message);
+          }
+        });
 
-      downloadBtn.addEventListener('click', () => {
-       if (!fwBytes || !fwName) return;
-       const blob = new Blob([fwBytes], { type: 'application/octet-stream' });
-       const url = URL.createObjectURL(blob);
-       const a = document.createElement('a');
-       a.href = url;
-       a.download = fwName;
-       document.body.appendChild(a);
-       a.click();
-       a.remove();
-       URL.revokeObjectURL(url);
-     });
+        downloadBtn.addEventListener('click', () => {
+          if (!fwBytes || !fwName) return;
+          const blob = new Blob([fwBytes], { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fwName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
 
         buildBtn.addEventListener('click', async () => {
           const repo = repoInput.value.trim();
@@ -319,5 +312,13 @@
         });
       })();
     </script>
-  </body>
+  </section>
+</div>
+
+<div id="footer_wrap" class="outer">
+  <footer class="inner">
+    <p class="copyright">{{ site.title | default: site.github.repository_name }} maintained by <a href="{{ site.github.owner_url }}">{{ site.github.owner_name }}</a></p>
+  </footer>
+</div>
+</body>
 </html>
