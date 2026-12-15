@@ -21,23 +21,37 @@
         {{ content }}
 
         <hr>
-        <h2>WebMIDI Firmware Flasher</h2>
-        <p>Flash your compiled <code>.fwsc</code> file directly from Chrome or Edge over USB MIDI (requires SysEx permission).</p>
+        <h2>Cloud Build &amp; Direct WebMIDI Flasher</h2>
+        <p>Build in GitHub Actions and stream the resulting <code>.fwsc</code> directly to your SMK-37 over USB MIDI in Chrome or Edge—no file downloads required.</p>
 
         <div class="webmidi-flasher">
-          <button id="btn-connect" type="button">1. Connect USB MIDI (SysEx)</button>
+          <label for="gh-repo">1. GitHub Repository (<code>owner/repo</code>)</label>
+          <input id="gh-repo" type="text" placeholder="Atypix734/skiff-sonar">
+
+          <label for="gh-model">Hardware Model</label>
+          <select id="gh-model">
+            <option value="elite" selected>SMK-37 Elite (skiff-smk37-elite.fwsc)</option>
+            <option value="pro">SMK-37 Pro — Untested (skiff-smk37.fwsc)</option>
+          </select>
+
+          <label for="gh-token">GitHub Token (only needed to trigger a fresh build on your fork; leave blank to load latest built firmware)</label>
+          <input id="gh-token" type="password" placeholder="github_pat_... (needs Actions: Read & Write)">
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btn-cloud-build" type="button">2A. Trigger Cloud Build &amp; Auto-Load</button>
+            <button id="btn-load-latest" type="button" style="background:#1f6feb; border-color:#388bfd;">2B. Load Latest Built Firmware</button>
+          </div>
+
+          <hr style="border-color:#30363d; margin:18px 0;">
+
+          <button id="btn-connect" type="button">3. Connect USB MIDI (SysEx)</button>
 
           <label for="midi-out">MIDI Output Port (SMK-37)</label>
           <select id="midi-out" disabled><option>Click "Connect USB MIDI" first...</option></select>
 
-          <label for="fwsc-file">2. Select Compiled Firmware (.fwsc)</label>
-          <input id="fwsc-file" type="file" accept=".fwsc" disabled>
-
-          <label><input id="force-flash" type="checkbox"> Bypass identity check (only use to recover a mismatched model)</label>
-
-          <button id="btn-flash" type="button" disabled>3. Flash Firmware to SMK-37</button>
+          <button id="btn-flash" type="button" disabled>4. Flash Loaded Firmware to SMK-37</button>
           <progress id="flash-progress" value="0" max="100"></progress>
-          <div id="flasher-status">Status: Waiting for WebMIDI connection...</div>
+          <div id="flasher-status">Status: Ready. Load or build firmware, then connect your SMK-37 via USB.</div>
         </div>
       </section>
     </div>
@@ -50,18 +64,138 @@
 
     <script>
       (function () {
+        const repoInput = document.getElementById('gh-repo');
+        const modelSelect = document.getElementById('gh-model');
+        const tokenInput = document.getElementById('gh-token');
+        const buildBtn = document.getElementById('btn-cloud-build');
+        const loadLatestBtn = document.getElementById('btn-load-latest');
         const connectBtn = document.getElementById('btn-connect');
         const outSelect = document.getElementById('midi-out');
-        const fileInput = document.getElementById('fwsc-file');
         const flashBtn = document.getElementById('btn-flash');
         const progressEl = document.getElementById('flash-progress');
         const statusEl = document.getElementById('flasher-status');
+
         let midiAccess = null;
         let fwBytes = null;
+        let fwName = '';
+
+        // Auto-detect owner/repo from *.github.io/repo URL
+        const hostMatch = window.location.hostname.match(/^([^.]+)\.github\.io$/);
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        repoInput.value = (hostMatch && pathParts.length)
+          ? `${hostMatch[1]}/${pathParts[0]}`
+          : 'Atypix734/skiff-sonar';
+
+        tokenInput.value = sessionStorage.getItem('skiff_gh_pat') || '';
+        tokenInput.addEventListener('input', () => {
+          sessionStorage.setItem('skiff_gh_pat', tokenInput.value.trim());
+        });
 
         const setStatus = (msg) => { statusEl.textContent = 'Status: ' + msg; };
 
-        // 7-bit MIDI SysEx packing (7 data bytes -> 1 MSB byte + 7 low-7-bit bytes)
+        function updateFlashButton() {
+          flashBtn.disabled = !(midiAccess && outSelect.value && fwBytes && fwBytes.length > 0);
+        }
+
+        function targetFilename() {
+          return modelSelect.value === 'pro' ? 'skiff-smk37.fwsc' : 'skiff-smk37-elite.fwsc';
+        }
+
+        // Fetch compiled .fwsc straight from raw.githubusercontent.com (CORS-enabled)
+        async function fetchFirmwareFromRepo(repo, filename) {
+          const rawUrl = `https://raw.githubusercontent.com/${repo}/main/builds/${filename}?t=${Date.now()}`;
+          setStatus(`Fetching ${filename} directly into memory...`);
+          const res = await fetch(rawUrl);
+          if (!res.ok) {
+            throw new Error(`Could not load builds/${filename} (HTTP ${res.status}). Run a cloud build first.`);
+          }
+          fwBytes = new Uint8Array(await res.arrayBuffer());
+          fwName = filename;
+          setStatus(`Loaded ${fwName} (${fwBytes.length} bytes) in memory. Connect USB MIDI to flash!`);
+          updateFlashButton();
+        }
+
+        loadLatestBtn.addEventListener('click', async () => {
+          try {
+            await fetchFirmwareFromRepo(repoInput.value.trim(), targetFilename());
+          } catch (err) {
+            setStatus(err.message);
+          }
+        });
+
+        buildBtn.addEventListener('click', async () => {
+          const repo = repoInput.value.trim();
+          const token = tokenInput.value.trim();
+          const model = modelSelect.value;
+          const filename = targetFilename();
+
+          if (!repo || !token) {
+            setStatus('Enter your owner/repo and GitHub PAT to trigger a cloud build, or click "2B. Load Latest Built Firmware".');
+            return;
+          }
+
+          buildBtn.disabled = true;
+          const headers = {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28'
+          };
+
+          try {
+            const dispatchedAt = Date.now() - 5000;
+            setStatus(`Triggering GitHub Actions build (${model}) on ${repo}...`);
+
+            const dispatchRes = await fetch(
+              `https://api.github.com/repos/${repo}/actions/workflows/build.yaml/dispatches`,
+              {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ ref: 'main', inputs: { model } })
+              }
+            );
+            if (!dispatchRes.ok) {
+              throw new Error(`Dispatch failed (HTTP ${dispatchRes.status}). Check repo name and PAT Actions write permission.`);
+            }
+
+            // Poll workflow runs until our run completes
+            setStatus('Build queued on GitHub runner. Waiting for completion (~60s)...');
+            let runId = null;
+            for (let attempt = 0; attempt < 45; attempt++) {
+              await new Promise((r) => setTimeout(r, 4000));
+              const runsRes = await fetch(
+                `https://api.github.com/repos/${repo}/actions/workflows/build.yaml/runs?event=workflow_dispatch&per_page=5`,
+                { headers }
+              );
+              if (!runsRes.ok) continue;
+              const data = await runsRes.json();
+              const run = (data.workflow_runs || []).find(
+                (r) => new Date(r.created_at).getTime() >= dispatchedAt
+              );
+              if (!run) continue;
+              runId = run.id;
+
+              if (run.status === 'completed') {
+                if (run.conclusion !== 'success') {
+                  throw new Error(`Cloud build finished with status "${run.conclusion}". Check Actions log on GitHub.`);
+                }
+                break;
+              }
+              setStatus(`Cloud build running (Run #${run.run_number}: ${run.status})...`);
+            }
+
+            if (!runId) throw new Error('Timed out waiting for GitHub Actions run.');
+
+            // Wait briefly for GitHub raw CDN to reflect the new commit, then fetch
+            await new Promise((r) => setTimeout(r, 3000));
+            await fetchFirmwareFromRepo(repo, filename);
+          } catch (err) {
+            setStatus('Build error: ' + err.message);
+          } finally {
+            buildBtn.disabled = false;
+          }
+        });
+
+        // 7-bit MIDI SysEx packing
         function pack7Bit(chunk) {
           const out = [];
           for (let i = 0; i < chunk.length; i += 7) {
@@ -94,12 +228,7 @@
             outSelect.appendChild(opt);
           });
           outSelect.disabled = false;
-          fileInput.disabled = false;
           updateFlashButton();
-        }
-
-        function updateFlashButton() {
-          flashBtn.disabled = !(midiAccess && outSelect.value && fwBytes && fwBytes.length > 0);
         }
 
         connectBtn.addEventListener('click', async () => {
@@ -111,7 +240,7 @@
             midiAccess = await navigator.requestMIDIAccess({ sysex: true });
             midiAccess.onstatechange = refreshPorts;
             refreshPorts();
-            setStatus('WebMIDI SysEx connected. Select your SMK-37 port and .fwsc file.');
+            setStatus('WebMIDI SysEx connected.');
           } catch (err) {
             setStatus('SysEx permission denied: ' + err.message);
           }
@@ -119,40 +248,23 @@
 
         outSelect.addEventListener('change', updateFlashButton);
 
-        fileInput.addEventListener('change', async (e) => {
-          const file = e.target.files[0];
-          if (!file) { fwBytes = null; updateFlashButton(); return; }
-          if (!file.name.endsWith('.fwsc')) {
-            setStatus('Error: Please select an extracted .fwsc file (not a .zip).');
-            fwBytes = null;
-            updateFlashButton();
-            return;
-          }
-          fwBytes = new Uint8Array(await file.arrayBuffer());
-          setStatus('Loaded ' + file.name + ' (' + fwBytes.length + ' bytes). Ready to flash.');
-          updateFlashButton();
-        });
-
         flashBtn.addEventListener('click', async () => {
           const port = midiAccess.outputs.get(outSelect.value);
           if (!port || !fwBytes) return;
 
           flashBtn.disabled = true;
           connectBtn.disabled = true;
-          fileInput.disabled = true;
+          buildBtn.disabled = true;
           progressEl.value = 0;
 
           try {
-            // M-Vave / Sinco SysEx firmware transfer framing
             const CHUNK_SIZE = 128;
             const totalChunks = Math.ceil(fwBytes.length / CHUNK_SIZE);
 
-            // 1. Enter bootloader / start update handshake
-            setStatus('Sending update start handshake...');
+            setStatus(`Sending M-UPGRADE start handshake for ${fwName}...`);
             port.send([0xF0, 0x00, 0x32, 0x09, 0x01, 0x00, 0xF7]);
             await new Promise((r) => setTimeout(r, 800));
 
-            // 2. Stream 7-bit packed firmware blocks
             for (let idx = 0; idx < totalChunks; idx++) {
               const offset = idx * CHUNK_SIZE;
               const slice = fwBytes.slice(offset, offset + CHUNK_SIZE);
@@ -164,12 +276,11 @@
               const pct = Math.round(((idx + 1) / totalChunks) * 100);
               progressEl.value = pct;
               if (idx % 16 === 0 || idx === totalChunks - 1) {
-                setStatus('Flashing block ' + (idx + 1) + ' / ' + totalChunks + ' (' + pct + '%)...');
+                setStatus(`Flashing ${fwName}: block ${idx + 1} / ${totalChunks} (${pct}%)...`);
               }
               await new Promise((r) => setTimeout(r, 8));
             }
 
-            // 3. Commit and reboot
             setStatus('Finalizing firmware image...');
             port.send([0xF0, 0x00, 0x32, 0x09, 0x03, 0x00, 0xF7]);
             progressEl.value = 100;
@@ -178,7 +289,7 @@
             setStatus('Flash error: ' + err.message);
           } finally {
             connectBtn.disabled = false;
-            fileInput.disabled = false;
+            buildBtn.disabled = false;
             updateFlashButton();
           }
         });
