@@ -49,7 +49,7 @@ Uses GitHub Actions (`.github/workflows/build.yaml`) to compile the firmware on 
 
 2. Clone upstream `skiff` (`v2.8`) and apply the patch:
    ```bash
-   git clone --branch v2.8 [https://github.com/illuminus5/skiff](https://github.com/illuminus5/skiff)
+   git clone --depth 1 --branch v2.8 https://github.com/illuminus5/skiff
    cd skiff
    git apply /path/to/smk37-sonar.patch
    ```
