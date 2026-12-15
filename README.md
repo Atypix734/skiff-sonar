@@ -38,7 +38,7 @@ Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack bina
    ```
 2. Apply the patch:
    ```bash
-   git apply /path/to/smk37-ble-dualplay.patch
+   git apply /path/to/smk37-sonar.patch
    ```
 3. Build the firmware package:
    ```bash
@@ -55,7 +55,7 @@ Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack bina
    ```
 2. Apply the patch:
    ```powershell
-   git apply C:\path\to\smk37-ble-dualplay.patch
+   git apply C:\path\to\smk37-sonar.patch
    ```
 3. Build the firmware package via WSL or Git Bash:
    ```powershell
@@ -67,7 +67,7 @@ Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack bina
    ```
 
 ## Flashing
-Once compiled, flash `build/skiff-smk37-elite.fwsc` to your SMK-37 Elite using `m-flasher` and power-cycle the unit.
+Once compiled, flash `build/skiff-smk37-elite.fwsc` to your SMK-37 Elite using [`M-Flasher`](https://github.com/jvitkauskas/m-flasher) and power-cycle the unit.
 
 ## License
 Licensed under the **GNU General Public License v3.0 (GPL-3.0)** to match upstream `illuminus5/skiff`.
