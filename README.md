@@ -28,43 +28,48 @@ A patch that adds bluetooth midi and a DAW mode to [skiff](https://github.com/il
 - **Synced Dual Start (Hold `SEQ PLAY`):** Launches both the SMK-37 and FM-1 sequencers simultaneously in phase using BLE queue-delta latency compensation. A short tap stops playback normally.
 
 ## How to Build
-Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack binaries, build the firmware locally:
+Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack binaries, apply `smk37-sonar.patch` and compile locally after setting up the JieLi AC791N toolchain per upstream `SMK37.md`.
 
 ### Bash (Linux / macOS / WSL)
-1. Clone the upstream repository:
+1. Clone the upstream repository and apply the patch:
    ```bash
    git clone https://github.com/illuminus5/skiff
    cd skiff
-   ```
-2. Apply the patch:
-   ```bash
    git apply /path/to/smk37-sonar.patch
    ```
-3. Build the firmware package:
+2. Install the two required Python build dependencies (`Pillow` and `fonttools`) and compile:
+   
+  - Option A — Debian / Ubuntu / WSL (system packages, no venv needed):
    ```bash
+   sudo apt install -y python3-pil python3-fonttools
    FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
    ```
 
-### PowerShell (Windows)
-> **Prerequisite:** Install [Git for Windows](https://git-scm.com/download/win) (which includes `git` and Git Bash) or Windows Subsystem for Linux (**WSL**) to execute the JieLi AC791N build script.
+  - Option B — Any Linux / macOS (isolated local venv):
+   ``` bash
+   python3 -m venv .venv && .venv/bin/pip install Pillow fonttools
+   PATH="$PWD/.venv/bin:$PATH" FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
+   ```
 
-1. Clone the upstream repository:
+### PowerShell (Windows)
+> **Prerequisite:** Install [Git for Windows](https://git-scm.com/download/win) (includes `git` and Git Bash) or Windows Subsystem for Linux (**WSL**) to run the JieLi AC791N build script.
+
+1. Clone the upstream repository and apply the patch:
    ```powershell
    git clone https://github.com/illuminus5/skiff
    Set-Location skiff
-   ```
-2. Apply the patch:
-   ```powershell
    git apply C:\path\to\smk37-sonar.patch
    ```
-3. Build the firmware package via WSL or Git Bash:
+2. Install `Pillow` and `fonttools` and compile via WSL or Git Bash:
    ```powershell
-   # Option A - Using WSL:
-   wsl bash -c "FELUCCA_CAST=0 ./build.sh --board smk37 --model elite"
+   # Option A — Using WSL:
+   wsl bash -c "sudo apt install -y python3-pil python3-fonttools && FELUCCA_CAST=0 ./build.sh --board smk37 --model elite"
 
-   # Option B - Using Git Bash:
-   & "C:\Program Files\Git\bin\bash.exe" -c "FELUCCA_CAST=0 ./build.sh --board smk37 --model elite"
+   # Option B — Using Git Bash:
+   & "C:\Program Files\Git\bin\bash.exe" -c "python -m venv .venv && .venv/Scripts/pip install Pillow fonttools && PATH=\"\$PWD/.venv/Scripts:\$PATH\" FELUCCA_CAST=0 ./build.sh --board smk37 --model elite"
    ```
+
+---
 
 ## Flashing
 Once compiled, flash `build/skiff-smk37-elite.fwsc` to your SMK-37 Elite using [`M-Flasher`](https://github.com/jvitkauskas/m-flasher) and power-cycle the unit.
