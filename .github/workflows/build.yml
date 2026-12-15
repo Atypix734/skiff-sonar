@@ -19,11 +19,6 @@ jobs:
             https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
           git -C "$HOME/fw-AC79_AIoT_SDK" sparse-checkout set cpu/wl82/tools
 
-      - name: Fetch JieLi AC79 SDK
-        run: |
-          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
-            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
-
       - name: Clone upstream skiff and apply patch
         run: |
           git clone https://github.com/illuminus5/skiff /tmp/skiff
@@ -34,4 +29,11 @@ jobs:
         run: |
           cd /tmp/skiff
           ./tools/get_toolchain.sh
-          FELUCCA_CAST=0 BOARD=smk37 MODEL=elite ./build.sh
+          FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
+
+      - name: Upload compiled firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: skiff-smk37-elite-firmware
+          path: /tmp/skiff/build/*.fwsc
+          retention-days: 7
