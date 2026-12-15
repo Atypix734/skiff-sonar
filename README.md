@@ -39,20 +39,20 @@ Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack bina
    ```
 2. Install the two required Python build dependencies (`Pillow` and `fonttools`) and compile:
    
-  - Option A — Debian / Ubuntu / WSL (system packages, no venv needed):
+  - **Option A — Debian / Ubuntu / WSL (system packages, no venv needed):**
    ```bash
    sudo apt install -y python3-pil python3-fonttools
    FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
    ```
 
-  - Option B — Any Linux / macOS (isolated local venv):
+  - **Option B — Any Linux / macOS (isolated local venv):**
    ``` bash
    python3 -m venv .venv && .venv/bin/pip install Pillow fonttools
    PATH="$PWD/.venv/bin:$PATH" FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
    ```
 
 ### PowerShell (Windows)
-> **Prerequisite:** Install [Git for Windows](https://git-scm.com/download/win) (includes `git` and Git Bash) or Windows Subsystem for Linux (**WSL**) to run the JieLi AC791N build script.
+> **Prerequisite:** Install [Git for Windows](https://git-scm.com/download/win) (includes `git` and Git Bash) or Windows Subsystem for Linux (**WSL**) with a Linux distro installed (`wsl --install`).
 
 1. Clone the upstream repository and apply the patch:
    ```powershell
@@ -60,16 +60,17 @@ Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack bina
    Set-Location skiff
    git apply C:\path\to\smk37-sonar.patch
    ```
-2. Install `Pillow` and `fonttools` and compile via WSL or Git Bash:
-   ```powershell
-   # Option A — Using WSL:
-   wsl bash -c "sudo apt install -y python3-pil python3-fonttools && FELUCCA_CAST=0 ./build.sh --board smk37 --model elite"
+2. Install `Pillow` and `fonttools` and compile using **either** Git Bash or WSL:
 
-   # Option B — Using Git Bash:
-   & "C:\Program Files\Git\bin\bash.exe" -c "python -m venv .venv && .venv/Scripts/pip install Pillow fonttools && PATH=\"\$PWD/.venv/Scripts:\$PATH\" FELUCCA_CAST=0 ./build.sh --board smk37 --model elite"
+   - **Option A — Using Git Bash (Recommended on Windows):**
+   ```powershell
+   & "C:\Program Files\Git\bin\bash.exe" -c './tools/get_toolchain.sh && python -m venv .venv && cp .venv/Scripts/python.exe .venv/Scripts/python3.exe && .venv/Scripts/pip install Pillow fonttools && PATH="$PWD/.venv/Scripts:$PATH" FELUCCA_CAST=0 ./build.sh --board smk37 --model elite'
    ```
 
----
+   - **Option B — Using WSL (if you have Ubuntu/Debian installed in WSL):**
+   ```powershell
+   wsl -e bash -c './tools/get_toolchain.sh && sudo apt install -y python3-pil python3-fonttools && FELUCCA_CAST=0 ./build.sh --board smk37 --model elite'
+   ```
 
 ## Flashing
 Once compiled, flash `build/skiff-smk37-elite.fwsc` to your SMK-37 Elite using [`M-Flasher`](https://github.com/jvitkauskas/m-flasher) and power-cycle the unit.
