@@ -42,25 +42,13 @@ jobs:
           cd /tmp/skiff
           ./tools/get_toolchain.sh
 
-          cat /tmp/skiff/.github/workflows/* || true
-          cat /tmp/skiff/build.sh || true
-          grep -rn "install again with the skiff installer" /tmp/skiff/ -B 20 -A 5 || true
-
-          # Show how v2.8 build.sh sets version and what triggers -15 in ota.c
-          grep -n "700" build.sh || true
-          grep -n -C 3 -- "-15" firmware/src/ota.c || true
-
-          REL_FLAG=""
-          if ./build.sh --help 2>&1 | grep -q -- "--release"; then
-            REL_FLAG="--release"
-          fi
-
           if [ "${{ github.event.inputs.model }}" = "pro" ]; then
-            RELEASE=1 VERSION=2.8 FELUCCA_CAST=0 ./build.sh --board smk37 $REL_FLAG
+            FELUCCA_CAST=0 ./build.sh --board smk37 --release 2.8
           else
-            RELEASE=1 VERSION=2.8 FELUCCA_CAST=0 ./build.sh --board smk37 --model elite $REL_FLAG
+            FELUCCA_CAST=0 ./build.sh --board smk37 --model elite --release 2.8
           fi
 
+          ls -lh build/
           python3 -c '
           import glob
           for p in glob.glob("build/*.fwsc"):
