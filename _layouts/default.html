@@ -1,4 +1,69 @@
-<script>
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: "en-US" }}">
+  <head>
+    <meta charset='utf-8'>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,maximum-scale=2">
+    <link rel="stylesheet" type="text/css" media="screen" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+    {% seo %}
+  </head>
+  <body>
+    <div id="header_wrap" class="outer">
+      <header class="inner">
+        <a id="forkme_banner" href="{{ site.github.repository_url }}">View on GitHub</a>
+        <h1 id="project_title">{{ site.title | default: site.github.repository_name }}</h1>
+        <h2 id="project_tagline">{{ site.description | default: site.github.project_tagline }}</h2>
+      </header>
+    </div>
+
+    <div id="main_content_wrap" class="outer">
+      <section id="main_content" class="inner">
+        {{ content }}
+
+        <hr>
+        <h2>Cloud Build &amp; Direct WebMIDI Flasher</h2>
+        <p>Build in GitHub Actions and stream the resulting <code>.fwsc</code> directly to your SMK-37 over USB MIDI in Chrome or Edge—no file downloads required.</p>
+
+        <div class="webmidi-flasher">
+          <label for="gh-repo">1. GitHub Repository (<code>owner/repo</code>)</label>
+          <input id="gh-repo" type="text" placeholder="Atypix734/skiff-sonar">
+
+          <label for="gh-model">Hardware Model</label>
+          <select id="gh-model">
+            <option value="elite" selected>SMK-37 Elite (skiff-smk37-elite.fwsc)</option>
+            <option value="pro">SMK-37 Pro — Untested (skiff-smk37.fwsc)</option>
+          </select>
+
+          <label for="gh-token">GitHub Token (only needed to trigger a fresh build on your fork; leave blank to load latest built firmware)</label>
+          <input id="gh-token" type="password" placeholder="github_pat_... (needs Actions: Read & Write)">
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btn-cloud-build" type="button">2A. Trigger Cloud Build &amp; Auto-Load</button>
+            <button id="btn-load-latest" type="button" style="background:#1f6feb; border-color:#388bfd;">2B. Load Latest Built Firmware</button>
+            <button id="btn-download-fwsc" type="button" disabled style="background:#30363d; border-color:#484f58;">Download Loaded .fwsc</button>
+          </div>
+
+          <hr style="border-color:#30363d; margin:18px 0;">
+
+          <button id="btn-connect" type="button">3. Connect USB MIDI (SysEx)</button>
+
+          <label for="midi-out">MIDI Output Port (SMK-37)</label>
+          <select id="midi-out" disabled><option value="">Click "Connect USB MIDI" first...</option></select>
+
+          <button id="btn-flash" type="button" disabled>4. Flash Loaded Firmware to SMK-37</button>
+          <progress id="flash-progress" value="0" max="100"></progress>
+          <div id="flasher-status">Status: Ready. Load or build firmware, then connect your SMK-37 via USB.</div>
+        </div>
+      </section>
+    </div>
+
+    <div id="footer_wrap" class="outer">
+      <footer class="inner">
+        <p class="copyright">{{ site.title | default: site.github.repository_name }} maintained by <a href="{{ site.github.owner_url }}">{{ site.github.owner_name }}</a></p>
+      </footer>
+    </div>
+
+    <script>
       (function () {
         const repoInput = document.getElementById('gh-repo');
         const modelSelect = document.getElementById('gh-model');
@@ -67,7 +132,7 @@
 
         function handleIncomingMidi(event) {
           const data = event.data;
-          if (!data || data[0] !== 0xF0) return; // Ignore standard note/CC traffic
+          if (!data || data[0] !== 0xF0) return;
           console.log('[SMK-37 SysEx RX]:', toHex(data));
           if (pendingAckResolver) {
             const resolve = pendingAckResolver;
@@ -358,3 +423,5 @@
         });
       })();
     </script>
+  </body>
+</html>
