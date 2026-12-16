@@ -42,7 +42,7 @@ jobs:
           cd /tmp/skiff
           ./tools/get_toolchain.sh
 
-          grep -rn "the skiff installer" firmware/ tools/ -B 25 -A 5 || true
+          grep -rni "Skiff installer" firmware/ -B 25 -A 5 || true
 
           if [ "${{ github.event.inputs.model }}" = "pro" ]; then
             FELUCCA_CAST=0 ./build.sh --board smk37 --release 2.8
@@ -50,12 +50,14 @@ jobs:
             FELUCCA_CAST=0 ./build.sh --board smk37 --model elite --release 2.8
           fi
 
-          ls -lh build/ build/*/ 2>/dev/null || true
-
       - name: Commit compiled .fwsc to builds/ for direct WebMIDI flashing
         run: |
           mkdir -p builds
-          cp /tmp/skiff/build/*.fwsc builds/
+          if [ "${{ github.event.inputs.model }}" = "pro" ]; then
+            cp /tmp/skiff/build/skiff-smk37-2.8.fwsc builds/skiff-smk37.fwsc
+          else
+            cp /tmp/skiff/build/skiff-smk37-elite-2.8.fwsc builds/skiff-smk37-elite.fwsc
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add builds/*.fwsc
