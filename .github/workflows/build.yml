@@ -42,6 +42,10 @@ jobs:
           cd /tmp/skiff
           ./tools/get_toolchain.sh
 
+          cat /tmp/skiff/.github/workflows/* || true
+          cat /tmp/skiff/build.sh || true
+          grep -rn "install again with the skiff installer" /tmp/skiff/ -B 20 -A 5 || true
+
           # Show how v2.8 build.sh sets version and what triggers -15 in ota.c
           grep -n "700" build.sh || true
           grep -n -C 3 -- "-15" firmware/src/ota.c || true
