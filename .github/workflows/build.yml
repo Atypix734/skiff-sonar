@@ -41,11 +41,29 @@ jobs:
         run: |
           cd /tmp/skiff
           ./tools/get_toolchain.sh
-          if [ "${{ github.event.inputs.model }}" = "pro" ]; then
-            FELUCCA_CAST=0 ./build.sh --board smk37
-          else
-            FELUCCA_CAST=0 ./build.sh --board smk37 --model elite
+
+          # Show how v2.8 build.sh sets version and what triggers -15 in ota.c
+          grep -n "700" build.sh || true
+          grep -n -C 3 -- "-15" firmware/src/ota.c || true
+
+          REL_FLAG=""
+          if ./build.sh --help 2>&1 | grep -q -- "--release"; then
+            REL_FLAG="--release"
           fi
+
+          if [ "${{ github.event.inputs.model }}" = "pro" ]; then
+            RELEASE=1 VERSION=2.8 FELUCCA_CAST=0 ./build.sh --board smk37 $REL_FLAG
+          else
+            RELEASE=1 VERSION=2.8 FELUCCA_CAST=0 ./build.sh --board smk37 --model elite $REL_FLAG
+          fi
+
+          python3 -c '
+          import glob
+          for p in glob.glob("build/*.fwsc"):
+              b = open(p, "rb").read()
+              prod = "".join(chr((b[i*0x30+0x2F] - i - 1) & 0xFF) for i in range(20) if b[i*0x30+0x2F] != 0x7D)
+              print(p, "size:", len(b), "identity:", prod)
+          '
 
       - name: Commit compiled .fwsc to builds/ for direct WebMIDI flashing
         run: |
