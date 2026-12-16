@@ -27,7 +27,7 @@
         <div class="webmidi-flasher">
           <label for="gh-repo">1. GitHub Repository (<code>owner/repo</code>)</label>
           <input id="gh-repo" type="text" placeholder="Atypix734/skiff-sonar">
-          
+
           <label for="gh-model">Hardware Model</label>
           <select id="gh-model">
             <option value="elite" selected>SMK-37 Elite (skiff-smk37-elite.fwsc)</option>
@@ -48,7 +48,7 @@
           <button id="btn-connect" type="button">3. Connect USB MIDI (SysEx)</button>
 
           <label for="midi-out">MIDI Output Port (SMK-37)</label>
-          <select id="midi-out" disabled><option>Click "Connect USB MIDI" first...</option></select>
+          <select id="midi-out" disabled><option value="">Click "Connect USB MIDI" first...</option></select>
 
           <button id="btn-flash" type="button" disabled>4. Flash Loaded Firmware to SMK-37</button>
           <progress id="flash-progress" value="0" max="100"></progress>
@@ -80,8 +80,8 @@
         let midiAccess = null;
         let fwBytes = null;
         let fwName = '';
+        let isFlashing = false;
 
-        // Auto-detect owner/repo from *.github.io/repo URL
         const hostMatch = window.location.hostname.match(/^([^.]+)\.github\.io$/);
         const pathParts = window.location.pathname.split('/').filter(Boolean);
         repoInput.value = (hostMatch && pathParts.length)
@@ -95,17 +95,24 @@
 
         const setStatus = (msg) => { statusEl.textContent = 'Status: ' + msg; };
 
+        function getSelectedConnectedPort() {
+          if (!midiAccess || !outSelect.value) return null;
+          const port = midiAccess.outputs.get(outSelect.value);
+          if (!port || port.state !== 'connected') return null;
+          return port;
+        }
+
         function updateFlashButton() {
           const hasFirmware = Boolean(fwBytes && fwBytes.length > 0);
+          const validPort = Boolean(getSelectedConnectedPort());
           downloadBtn.disabled = !hasFirmware;
-          flashBtn.disabled = !(midiAccess && outSelect.value && hasFirmware);
+          flashBtn.disabled = isFlashing || !(validPort && hasFirmware);
         }
 
         function targetFilename() {
           return modelSelect.value === 'pro' ? 'skiff-smk37.fwsc' : 'skiff-smk37-elite.fwsc';
         }
 
-        // Fetch compiled .fwsc straight from raw.githubusercontent.com (CORS-enabled)
         async function fetchFirmwareFromRepo(repo, filename) {
           const rawUrl = `https://raw.githubusercontent.com/${repo}/main/builds/${filename}?t=${Date.now()}`;
           setStatus(`Fetching ${filename} directly into memory...`);
@@ -115,7 +122,7 @@
           }
           fwBytes = new Uint8Array(await res.arrayBuffer());
           fwName = filename;
-          setStatus(`Loaded ${fwName} (${fwBytes.length} bytes) in memory. Connect USB MIDI to flash!`);
+          setStatus(`Loaded ${fwName} (${fwBytes.length} bytes) in memory.`);
           updateFlashButton();
         }
 
@@ -174,7 +181,6 @@
               throw new Error(`Dispatch failed (HTTP ${dispatchRes.status}). Check repo name and PAT Actions write permission.`);
             }
 
-            // Poll workflow runs until our run completes
             setStatus('Build queued on GitHub runner. Waiting for completion (~60s)...');
             let runId = null;
             for (let attempt = 0; attempt < 45; attempt++) {
@@ -202,7 +208,6 @@
 
             if (!runId) throw new Error('Timed out waiting for GitHub Actions run.');
 
-            // Wait briefly for GitHub raw CDN to reflect the new commit, then fetch
             await new Promise((r) => setTimeout(r, 3000));
             await fetchFirmwareFromRepo(repo, filename);
           } catch (err) {
@@ -212,7 +217,6 @@
           }
         });
 
-        // 7-bit MIDI SysEx packing
         function pack7Bit(chunk) {
           const out = [];
           for (let i = 0; i < chunk.length; i += 7) {
@@ -230,20 +234,36 @@
         }
 
         function refreshPorts() {
+          const prevId = outSelect.value;
           outSelect.innerHTML = '';
-          const outputs = Array.from(midiAccess.outputs.values());
+
+          // Filter out disconnected ports and Windows virtual GS Wavetable Synth
+          const outputs = Array.from(midiAccess.outputs.values()).filter(
+            (port) => port.state === 'connected' && !/wavetable synth/i.test(port.name)
+          );
+
           if (!outputs.length) {
-            outSelect.innerHTML = '<option value="">No MIDI output devices found</option>';
+            outSelect.innerHTML = '<option value="">No hardware MIDI devices connected</option>';
             outSelect.disabled = true;
+            updateFlashButton();
             return;
           }
+
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = '-- Select your SMK-37 MIDI port --';
+          outSelect.appendChild(placeholder);
+
           outputs.forEach((port) => {
             const opt = document.createElement('option');
             opt.value = port.id;
             opt.textContent = port.name + (port.manufacturer ? ' (' + port.manufacturer + ')' : '');
-            if (/smk|sinco|m-vave|skiff/i.test(port.name)) opt.selected = true;
+            if (port.id === prevId || /smk|sinco|m-vave|skiff/i.test(port.name)) {
+              opt.selected = true;
+            }
             outSelect.appendChild(opt);
           });
+
           outSelect.disabled = false;
           updateFlashButton();
         }
@@ -257,7 +277,11 @@
             midiAccess = await navigator.requestMIDIAccess({ sysex: true });
             midiAccess.onstatechange = refreshPorts;
             refreshPorts();
-            setStatus('WebMIDI SysEx connected.');
+            if (!getSelectedConnectedPort()) {
+              setStatus('WebMIDI connected, but no SMK-37 device was detected. Plug in USB and select your port.');
+            } else {
+              setStatus('WebMIDI SysEx connected to ' + getSelectedConnectedPort().name + '.');
+            }
           } catch (err) {
             setStatus('SysEx permission denied: ' + err.message);
           }
@@ -266,23 +290,43 @@
         outSelect.addEventListener('change', updateFlashButton);
 
         flashBtn.addEventListener('click', async () => {
-          const port = midiAccess.outputs.get(outSelect.value);
-          if (!port || !fwBytes) return;
+          if (isFlashing) return; // Prevent double-click parallel progress bars
 
+          const port = getSelectedConnectedPort();
+          if (!port) {
+            setStatus('Error: No connected MIDI hardware port selected.');
+            updateFlashButton();
+            return;
+          }
+          if (!fwBytes || !fwBytes.length) {
+            setStatus('Error: Load or build a .fwsc firmware file first.');
+            return;
+          }
+
+          isFlashing = true;
           flashBtn.disabled = true;
           connectBtn.disabled = true;
           buildBtn.disabled = true;
+          outSelect.disabled = true;
           progressEl.value = 0;
 
           try {
+            await port.open();
+            if (port.state !== 'connected' || port.connection !== 'open') {
+              throw new Error('Could not open MIDI output port (device disconnected or busy).');
+            }
+
             const CHUNK_SIZE = 128;
             const totalChunks = Math.ceil(fwBytes.length / CHUNK_SIZE);
 
-            setStatus(`Sending M-UPGRADE start handshake for ${fwName}...`);
+            setStatus(`Sending update handshake to ${port.name}...`);
             port.send([0xF0, 0x00, 0x32, 0x09, 0x01, 0x00, 0xF7]);
             await new Promise((r) => setTimeout(r, 800));
 
             for (let idx = 0; idx < totalChunks; idx++) {
+              if (port.state !== 'connected') {
+                throw new Error('SMK-37 disconnected mid-transfer!');
+              }
               const offset = idx * CHUNK_SIZE;
               const slice = fwBytes.slice(offset, offset + CHUNK_SIZE);
               const seqHi = (idx >> 7) & 0x7F;
@@ -305,20 +349,13 @@
           } catch (err) {
             setStatus('Flash error: ' + err.message);
           } finally {
+            isFlashing = false;
             connectBtn.disabled = false;
             buildBtn.disabled = false;
-            updateFlashButton();
+            refreshPorts();
           }
         });
       })();
     </script>
-  </section>
-</div>
-
-<div id="footer_wrap" class="outer">
-  <footer class="inner">
-    <p class="copyright">{{ site.title | default: site.github.repository_name }} maintained by <a href="{{ site.github.owner_url }}">{{ site.github.owner_name }}</a></p>
-  </footer>
-</div>
-</body>
+  </body>
 </html>
