@@ -1,6 +1,13 @@
 ---
 ---
 
+// Override the green ($conifer) with a different color
+$header: #6a9fb5;       // hippie-blue (blue)
+// $header: #75b5aa;     // gulf-stream (teal)
+// $header: #f4bf75;     // rajah (orange)
+// $header: #ac4142;     // apple-blossom (red)
+// $header: #aa759f;     // bouquet (purple)   
+
 @import "{{ site.theme }}";
 
 body, #main_content_wrap {
