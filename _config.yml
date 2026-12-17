@@ -1,4 +1,1 @@
-theme: fortyone-jekyll-theme
-plugins:
-- jekyll-remote-theme # add this line to the plugins list if you already have one
 title: Sonar (for skiff)
