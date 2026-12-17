@@ -12,6 +12,21 @@
 
     {% include header.html %}
 
+    <!-- Banner -->
+    <section id="banner" class="major">
+        <div class="inner">
+            <header class="major">
+                <h1>{{ page.landing-title }}</h1>
+            </header>
+            <div class="content">
+                <p style="text-transform: uppercase;">{{ site.description }}</p>
+                <ul class="actions">
+                    <li><a href="#one" class="button next scrolly">Build</a></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
     <!-- Main -->
     <div id="main">
 
@@ -23,7 +38,7 @@
             <div class="inner">
                 <p>{{ content }}</p>
                 <ul class="actions">
-                    <li><a href="landing.html" class="button next">Get Started</a></li>
+                    <li><a href="landing.html" class="button next">Build</a></li>
                 </ul>
             </div>
         </section>
