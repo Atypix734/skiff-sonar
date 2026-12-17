@@ -29,15 +29,24 @@ A patch that adds bluetooth midi and a DAW mode to [skiff](https://github.com/il
 ## How to Build
 Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack binaries, this repository builds `skiff-smk37-elite.fwsc` directly from upstream source using `smk37-sonar.patch`.
 
-### Option 1: One-Click Cloud Build (Recommended — Zero Setup)
-Uses GitHub Actions (`.github/workflows/build.yaml`) to compile the firmware on a free GitHub Linux runner in ~60 seconds. No WSL, Python, Git, or compiler installation required.
+## Flashing via Web Browser
 
-1. Click **Fork** in the top-right corner of [`Atypix734/skiff-sonar`](https://github.com/Atypix734/skiff-sonar) to create a copy on your GitHub account.
-2. In your forked repository, open the **Actions** tab and click **I understand my workflows, go ahead and enable them** (if prompted).
-3. Select **Build Skiff Sonar Firmware** in the left sidebar, then click **Run workflow** -> **Run workflow**.
-4. Wait ~60 seconds for the green checkmark, click the completed workflow run, and download **`skiff-smk37-elite-firmware`** under **Artifacts**.
-5. Extract the `.zip` archive to get `skiff-smk37-elite.fwsc`.
+You can flash the latest `skiff-sonar` build to your SMK-37 Elite directly from a WebMIDI-compatible browser (such as Chrome, Edge, or Brave):
 
+1. Connect your SMK-37 Elite directly to your computer with a USB data cable and power it on.
+2. Close any other apps, DAWs, or browser tabs that might be using the keyboard's MIDI ports.
+3. Open the web flasher page in your browser and allow MIDI access when prompted.
+4. Click **Load latest build** to fetch the most recent `.fwsc` firmware artifact, then start the flash.
+5. Keep the keyboard plugged in and powered on until the update reaches `100%` and reboots.
+
+### If no build is available (90-day artifact expiry)
+
+Pre-built firmware files are stored as GitHub Actions artifacts, which GitHub automatically deletes after **90 days**. If a build hasn't been run in the last 90 days and **Load latest build** comes up empty, you will need to trigger a fresh build yourself:
+
+1. Fork this repository on GitHub (or open your own copy).
+2. Go to the **Actions** tab and enable workflows if prompted.
+3. Select the build workflow and click **Run workflow**.
+4. Once it finishes, download the generated `skiff-smk37-elite-2.8.fwsc` artifact from the run summary and flash it using the web flasher (or `tools/fm1_install.py` locally).
 ### Option 2: Local Build (Linux / macOS — use Option 1 or WSL on Windows)
 1. Fetch the required JieLi AC79 SDK boot/config files:
    ```bash
@@ -82,5 +91,10 @@ Uses GitHub Actions (`.github/workflows/build.yaml`) to compile the firmware on 
 ## Flashing
 Once compiled, flash `build/skiff-smk37-elite.fwsc`/`build/skiff-smk37-pro.fwsc` to your SMK-37 Elite/Pro using [`M-Flasher`](https://github.com/jvitkauskas/m-flasher) and power-cycle the unit. Do not force-flash skiff-smk37-elite.fwsc onto an SMK-37 Pro (or vice versa), since differing GPIO pin mappings can break the screen and button-combo recovery mode.
 
-## License
-Licensed under the **GNU General Public License v3.0 (GPL-3.0)** to match upstream `illuminus5/skiff`.
+## License & Modifications
+
+This project is licensed under **GPL-3.0-only**, matching upstream [Skiff](https://github.com/illuminus5/skiff) (`v2.8`). All modifications are distributed as `smk37-sonar.patch` in the root of this repository alongside the GitHub Actions workflow used to build it. Notable changes relative to stock Skiff `v2.8`:
+
+- Adds BLE-MIDI support for the SMK-37 Elite (`firmware/src/ble/`, `firmware/hal/`).
+- Keeps stock `v2.8` flash boundaries (`FLASH_SIZE` / `PRCT` `0x9D000`, `APP_SLOT` `0x97400`) so builds flash cleanly over stock Skiff `v2.8` without overlapping the `VM` region.
+- Sets `BLE_DIAG` to `0` (`firmware/src/ble/ble_diag.h`) and disables the built-in `BREAK` and `FUNK` SLICE loops (`tools/gen_samples.py`) to fit within the stock `0x97400` app slot.
