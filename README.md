@@ -2,21 +2,21 @@ A patch that adds bluetooth midi and a DAW mode to [skiff](https://github.com/il
 
 **[v1.0 OF SKIFF SONAR](https://github.com/Atypix734/skiff-sonar/releases/tag/v1.0_BETA) ONLY TESTED WITH [SKIFF 2.8](https://github.com/illuminus5/skiff/releases/tag/v2.8)!** Unknown if later versions of skiff will patch with later versions of skiff-sonar.
 
-## Features
+# Features
 - **Synced Dual Start (`SEQ PLAY` hold >= 0.4 s):** Launches both the SMK-37 and FM-1 sequencers in phase using dynamic BLE queue-delta latency compensation (`ble_tx_delta_ms`).
 - **DAW Mode Soloing (`KNOB BANK + BT`):** Keeps your SMK-37 backing sequence playing internally while routing live keys, Channel 10 drum pads (`notes 36–51`), wheels, faders, and encoders exclusively to the FM-1.
 - **In-Playback Bluetooth Control (`PATCH + BT`):** Allows enabling the Bluetooth radio and connecting as host or device.
 
-## Usage & Controls
+# Usage & Controls
 
-### 1. Connecting via Bluetooth
+## 1. Connecting via Bluetooth
 1. Press **PATCH + BT** to open the Bluetooth menu (works even while a sequence is actively playing).
 2. Turn **Radio** to **ON** using **K5** or **OCT+**
 3. Scroll using **K4** and make sure mode is set to **CONNECT OUT**.
 4. Select your target device from the list at the bottom of the menu, and turn **K5** or **OCT+** to link.
 5. Press **OCT-** to exit back to the main screen.
 
-### 2. Switching Modes & Controls
+## 2. Switching Modes & Controls
 - **DAW Mode (`KNOB BANK + BT`):** Toggles DAW Mode on or off.
   - **Keys & Wheels:** Mutes the SMK-37's internal key voices and routes live keys, pitch bend, mod wheel, and sustain pedal exclusively to the connected BLE MIDI device (FM-1) while any running SMK-37 backing sequence continues playing locally.
   - **16 Pads:** Sends GM drum notes (`36–51`) on **MIDI Channel 10**.
@@ -26,10 +26,10 @@ A patch that adds bluetooth midi and a DAW mode to [skiff](https://github.com/il
 - **Drum Pad Mode (`FADER BANK + BT`):** Toggles the 16 pads between step-sequencer entry (`STEPS`) and live pad performance (`DRUMS`) on the active track's MIDI channel.
 - **Synced Dual Start (Hold `SEQ PLAY`):** Launches both the SMK-37 and FM-1 sequencers simultaneously in phase using BLE queue-delta latency compensation. A short tap stops playback normally.
 
-## How to Build
+# How to Build
 Because precompiled `.fwsc` images bundle proprietary JieLi Bluetooth stack binaries, this repository builds `skiff-smk37-elite.fwsc` directly from upstream source using `smk37-sonar.patch`.
 
-## Flashing via Web Browser
+## Option 1: Flashing via Web Browser (Recommended)
 
 You can flash the latest `skiff-sonar` build to your SMK-37 Elite directly from a WebMIDI-compatible browser (such as Chrome, Edge, or Brave):
 
@@ -47,7 +47,8 @@ Pre-built firmware files are stored as GitHub Actions artifacts, which GitHub au
 2. Go to the **Actions** tab and enable workflows if prompted.
 3. Select the build workflow and click **Run workflow**.
 4. Once it finishes, download the generated `skiff-smk37-elite-2.8.fwsc` artifact from the run summary and flash it using the web flasher (or `tools/fm1_install.py` locally).
-### Option 2: Local Build (Linux / macOS — use Option 1 or WSL on Windows)
+
+## Option 2: Local Build (Linux / macOS — use Option 1 or WSL on Windows)
 1. Fetch the required JieLi AC79 SDK boot/config files:
    ```bash
    git clone --depth 1 --filter=blob:none --sparse --branch AC79NN_SDK_V1.2.1_2023-12-13 \
@@ -88,10 +89,10 @@ Pre-built firmware files are stored as GitHub Actions artifacts, which GitHub au
 
    The compiled firmware is saved to `build/skiff-smk37-elite.fwsc` (Elite) or `build/skiff-smk37.fwsc` (Pro).
 
-## Flashing
+# Flashing
 Once compiled, flash `build/skiff-smk37-elite.fwsc`/`build/skiff-smk37-pro.fwsc` to your SMK-37 Elite/Pro using [`M-Flasher`](https://github.com/jvitkauskas/m-flasher) and power-cycle the unit. Do not force-flash skiff-smk37-elite.fwsc onto an SMK-37 Pro (or vice versa), since differing GPIO pin mappings can break the screen and button-combo recovery mode.
 
-## License & Modifications
+# License & Modifications
 
 This project is licensed under **GPL-3.0-only**, matching upstream [Skiff](https://github.com/illuminus5/skiff) (`v2.8`). All modifications are distributed as `smk37-sonar.patch` in the root of this repository alongside the GitHub Actions workflow used to build it. Notable changes relative to stock Skiff `v2.8`:
 
