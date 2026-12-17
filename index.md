@@ -1,8 +1,8 @@
 ---
 layout: home
 title: Home
-landing-title: 'skiff-sonar'
-description: 'Custom Skiff v2.8 firmware with BLE-MIDI for the SMK-37 Elite'
+landing-title: 'Sonar (For Skiff)'
+description: 'Custom Skiff v2.8 firmware with BLE-MIDI for the SMK-37 Elite and browser-based WebMIDI flasher.'
 image: null
 author: null
 show_tile: false
@@ -14,11 +14,11 @@ show_tile: false
   }
 </style>
 
-Flash the latest `skiff-sonar` build directly from your browser using WebMIDI, or download `smk37-sonar.patch` to build it yourself.
-
 <ul class="actions">
-  <li><a href="#how-to-build" class="button next scrolly">Build</a></li>
+  <li><a href="#flasher" class="button next scrolly">Build &amp; Flash</a></li>
 </ul>
+
+{% include flasher.html %}
 
 ---
 
