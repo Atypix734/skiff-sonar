@@ -8,7 +8,19 @@ author: null
 show_tile: false
 ---
 
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+</style>
+
 Flash the latest `skiff-sonar` build directly from your browser using WebMIDI, or download `smk37-sonar.patch` to build it yourself.
 
-- **Web Flasher:** Put your original flasher HTML/JS in a subfolder (for example, `flasher/index.html`) so it is never overwritten by Jekyll's `index.md`, and link to it as `[Open Web Flasher]({{ '/flasher/' | relative_url }})`.
-- **90-day build expiry:** If no build has run in the last 90 days, fork the repo and run the GitHub Actions workflow under the **Actions** tab to generate a fresh `.fwsc` artifact.
+<ul class="actions">
+  <li><a href="#how-to-build" class="button next scrolly">Build</a></li>
+</ul>
+
+---
+
+{% capture readme_content %}{% include_relative README.md %}{% endcapture %}
+{{ readme_content | markdownify }}
