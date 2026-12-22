@@ -4,56 +4,54 @@
       <h2>Direct WebMIDI Flasher (.fwsc)</h2>
     </header>
     <p>Flash the standalone GPL-3.0 <code>.fwsc</code> firmware directly to your SMK-37 over USB MIDI in Chrome or Edge.</p>
-  
+
     <style>
       #gh-model option {
         background-color: #242943;
         color: #ffffff;
       }
+      #fwsc-file {
+        color: #ffffff;
+        padding: 0.4em 0;
+      }
     </style>
-    
+
     <div class="webmidi-flasher">
       <div class="fields">
         <div class="field half">
-          <label for="gh-repo">1. GitHub Repository (<code>owner/repo</code>)</label>
-          <input id="gh-repo" type="text" placeholder="Atypix734/skiff-sonar">
+          <label for="fwsc-file">1. Select Local <code>.fwsc</code> File</label>
+          <input id="fwsc-file" type="file" accept=".fwsc">
         </div>
         <div class="field half">
-          <label for="gh-model">Hardware Model</label>
+          <label for="gh-model">Or Load Latest Hosted Build</label>
           <select id="gh-model">
             <option value="elite" selected>SMK-37 Elite (skiff-smk37-elite.fwsc)</option>
             <option value="pro">SMK-37 Pro — Untested (skiff-smk37.fwsc)</option>
           </select>
         </div>
-        <div class="field">
-          <label for="gh-token">GitHub Token (only needed to trigger a fresh build on your fork; leave blank to load latest built firmware)</label>
-          <input id="gh-token" type="password" placeholder="github_pat_... (needs Actions: Read & Write)">
-        </div>
       </div>
 
       <ul class="actions" style="flex-wrap:wrap; margin-top:1.5em;">
-        <li><button id="btn-cloud-build" type="button" class="button">2A. Trigger Cloud Build &amp; Auto-Load</button></li>
-        <li><button id="btn-load-latest" type="button" class="button primary">2B. Load Latest Built Firmware</button></li>
+        <li><button id="btn-load-latest" type="button" class="button">Load Latest Hosted .fwsc</button></li>
         <li><button id="btn-download-fwsc" type="button" class="button" disabled>Download Loaded .fwsc</button></li>
       </ul>
 
       <hr style="border-color: rgba(212, 212, 255, 0.1); margin: 18px 0;">
 
       <ul class="actions">
-        <li><button id="btn-flash" type="button" class="button primary" disabled>3. Detect SMK-37 &amp; Flash Loaded Firmware</button></li>
+        <li><button id="btn-flash" type="button" class="button primary" disabled>2. Detect SMK-37 &amp; Flash Firmware</button></li>
       </ul>
       <progress id="flash-progress" value="0" max="100" style="width:100%; margin: 10px 0;"></progress>
-      <div id="flasher-status">Status: Ready. Load or build firmware first, then click Flash.</div>
+      <div id="flasher-status">Status: Ready. Select a local .fwsc file (or load the latest hosted build), then click Flash.</div>
     </div>
   </div>
 </section>
 
 <script>
   (function () {
-    const repoInput = document.getElementById('gh-repo');
+    const REPO = 'Atypix734/skiff-sonar';
+    const fileInput = document.getElementById('fwsc-file');
     const modelSelect = document.getElementById('gh-model');
-    const tokenInput = document.getElementById('gh-token');
-    const buildBtn = document.getElementById('btn-cloud-build');
     const loadLatestBtn = document.getElementById('btn-load-latest');
     const downloadBtn = document.getElementById('btn-download-fwsc');
     const flashBtn = document.getElementById('btn-flash');
@@ -68,17 +66,6 @@
       if (isFlashing) { e.preventDefault(); e.returnValue = 'Flashing in progress.'; }
     });
 
-    const hostMatch = window.location.hostname.match(/^([^.]+)\.github\.io$/);
-    const pathParts = window.location.pathname.split('/').filter(Boolean);
-    repoInput.value = (hostMatch && pathParts.length)
-      ? `${hostMatch[1]}/${pathParts[0]}`
-      : 'Atypix734/skiff-sonar';
-
-    tokenInput.value = sessionStorage.getItem('skiff_gh_pat') || '';
-    tokenInput.addEventListener('input', () => {
-      sessionStorage.setItem('skiff_gh_pat', tokenInput.value.trim());
-    });
-
     const setStatus = (msg) => { statusEl.textContent = 'Status: ' + msg; };
 
     function updateButtons() {
@@ -91,23 +78,38 @@
       return modelSelect.value === 'pro' ? 'skiff-smk37.fwsc' : 'skiff-smk37-elite.fwsc';
     }
 
-    async function fetchFirmwareFromRepo(repo, filename) {
-      const rawUrl = `https://raw.githubusercontent.com/${repo}/main/builds/${filename}?t=${Date.now()}`;
-      setStatus(`Fetching ${filename} directly into memory...`);
-      const res = await fetch(rawUrl);
-      if (!res.ok) {
-        throw new Error(`Could not load builds/${filename} (HTTP ${res.status}). Run a cloud build first.`);
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const prod = productOf(bytes);
+        fwBytes = bytes;
+        fwName = file.name;
+        setStatus(`Loaded ${fwName} (${fwBytes.length} bytes, identity: ${prod}). Ready to flash!`);
+        updateButtons();
+      } catch (err) {
+        fwBytes = null;
+        fwName = '';
+        setStatus('File error: ' + err.message);
+        updateButtons();
       }
-      fwBytes = new Uint8Array(await res.arrayBuffer());
-      fwName = filename;
-      const prod = productOf(fwBytes);
-      setStatus(`Loaded ${fwName} (${fwBytes.length} bytes, identity: ${prod}). Ready to flash!`);
-      updateButtons();
-    }
+    });
 
     loadLatestBtn.addEventListener('click', async () => {
+      const filename = targetFilename();
+      const rawUrl = `https://raw.githubusercontent.com/${REPO}/main/builds/${filename}?t=${Date.now()}`;
+      setStatus(`Fetching ${filename} directly into memory...`);
       try {
-        await fetchFirmwareFromRepo(repoInput.value.trim(), targetFilename());
+        const res = await fetch(rawUrl);
+        if (!res.ok) {
+          throw new Error(`Could not load builds/${filename} (HTTP ${res.status}). Upload a local .fwsc file instead.`);
+        }
+        fwBytes = new Uint8Array(await res.arrayBuffer());
+        fwName = filename;
+        const prod = productOf(fwBytes);
+        setStatus(`Loaded ${fwName} (${fwBytes.length} bytes, identity: ${prod}). Ready to flash!`);
+        updateButtons();
       } catch (err) {
         setStatus(err.message);
       }
@@ -126,77 +128,7 @@
       URL.revokeObjectURL(url);
     });
 
-    buildBtn.addEventListener('click', async () => {
-      const repo = repoInput.value.trim();
-      const token = tokenInput.value.trim();
-      const model = modelSelect.value;
-      const filename = targetFilename();
-
-      if (!repo || !token) {
-        setStatus('Enter your owner/repo and GitHub PAT to trigger a cloud build, or click "2B. Load Latest Built Firmware".');
-        return;
-      }
-
-      buildBtn.disabled = true;
-      const headers = {
-        'Accept': 'application/vnd.github+json',
-        'Authorization': `Bearer ${token}`,
-        'X-GitHub-Api-Version': '2022-11-28'
-      };
-
-      try {
-        const dispatchedAt = Date.now() - 5000;
-        setStatus(`Triggering GitHub Actions build (${model}) on ${repo}...`);
-
-        const dispatchRes = await fetch(
-          `https://api.github.com/repos/${repo}/actions/workflows/build.yaml/dispatches`,
-          {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ ref: 'main', inputs: { model } })
-          }
-        );
-        if (!dispatchRes.ok) {
-          throw new Error(`Dispatch failed (HTTP ${dispatchRes.status}). Check repo name and PAT Actions write permission.`);
-        }
-
-        setStatus('Build queued on GitHub runner. Waiting for completion (~60s)...');
-        let runId = null;
-        for (let attempt = 0; attempt < 45; attempt++) {
-          await new Promise((r) => setTimeout(r, 4000));
-          const runsRes = await fetch(
-            `https://api.github.com/repos/${repo}/actions/workflows/build.yaml/runs?event=workflow_dispatch&per_page=5`,
-            { headers }
-          );
-          if (!runsRes.ok) continue;
-          const data = await runsRes.json();
-          const run = (data.workflow_runs || []).find(
-            (r) => new Date(r.created_at).getTime() >= dispatchedAt
-          );
-          if (!run) continue;
-          runId = run.id;
-
-          if (run.status === 'completed') {
-            if (run.conclusion !== 'success') {
-              throw new Error(`Cloud build finished with status "${run.conclusion}". Check Actions log on GitHub.`);
-            }
-            break;
-          }
-          setStatus(`Cloud build running (Run #${run.run_number}: ${run.status})...`);
-        }
-
-        if (!runId) throw new Error('Timed out waiting for GitHub Actions run.');
-
-        await new Promise((r) => setTimeout(r, 3000));
-        await fetchFirmwareFromRepo(repo, filename);
-      } catch (err) {
-        setStatus('Build error: ' + err.message);
-      } finally {
-        buildBtn.disabled = false;
-      }
-    });
-
-    // --- Skiff / FM-1 .fwsc & WebMIDI Update Protocol (from Skiff.html) ---
+    // --- Skiff / FM-1 .fwsc & WebMIDI Update Protocol ---
     const BLOCKS = 20, BLK = 0x30, KEEP = 0x2F, MAX_BLOCKS = 64;
     const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];
     const UPGRADE = [0xF0, 0x22, 0x24, 0x35, 0x7F, 0xF7];
@@ -552,7 +484,7 @@
     flashBtn.addEventListener('click', async () => {
       if (isFlashing) return;
       if (!fwBytes || !fwBytes.length) {
-        setStatus('Error: Load or build a .fwsc firmware file first.');
+        setStatus('Error: Select a local .fwsc file or load the latest hosted build first.');
         return;
       }
       if (!navigator.requestMIDIAccess) {
@@ -561,7 +493,6 @@
       }
 
       isFlashing = true;
-      buildBtn.disabled = true;
       loadLatestBtn.disabled = true;
       updateButtons();
       progressEl.value = 0;
@@ -576,7 +507,6 @@
         setStatus('Flash error: ' + err.message);
       } finally {
         isFlashing = false;
-        buildBtn.disabled = false;
         loadLatestBtn.disabled = false;
         updateButtons();
       }
