@@ -14,12 +14,6 @@ show_tile: false
   }
 </style>
 
-<ul class="actions">
-  <li><a href="#flasher" class="button next scrolly">Build and Flash</a></li>
-</ul>
-
----
-
 {% capture readme_content %}{% include_relative README.md %}{% endcapture %}
 {{ readme_content | markdownify }}
 
