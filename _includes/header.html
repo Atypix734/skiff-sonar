@@ -4,7 +4,10 @@
 <!-- Header -->
 <header id="header"{% if page.layout == "landing" %} class="alt style2"{% endif %}{% if page.layout == "home" %} class="alt"{% endif %}>
 	<a href="{{ '/' | relative_url }}" class="brand-logo" aria-label="Sonar Home">
-		<img src="{{ 'assets/images/sonar-text-and-icon-dark-bg.svg' | relative_url }}" alt="Sonar" class="logo-img" />
+ 	 	<picture>
+ 			<source srcset="{{ 'assets/images/sonar-text-and-icon-light-bg.svg' | relative_url }}" media="(prefers-color-scheme: light)">
+ 	 		<img src="{{ 'assets/images/sonar-text-and-icon-dark-bg.svg' | relative_url }}" alt="Sonar" class="logo-img" />
+  		</picture>
 	</a>
 	<nav>
 		<a href="#menu">Menu</a>
