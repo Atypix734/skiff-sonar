@@ -2,10 +2,8 @@
 	<footer id="footer">
 		<div class="inner">
 			<a href="{{ '/' | relative_url }}" aria-label="Sonar Home" class="footer-brand">
-  				<picture>
-    				<source srcset="{{ 'assets/images/sonar-text-and-icon-light-bg.svg' | relative_url }}" media="(prefers-color-scheme: light)">
-    				<img src="{{ 'assets/images/sonar-text-and-icon-dark-bg.svg' | relative_url }}" alt="Sonar" class="footer-logo" />
-  				</picture>
+				<img src="{{ 'assets/images/sonar-text-and-icon-light-bg.svg' | relative_url }}" alt="Sonar" class="footer-logo logo-light" />
+				<img src="{{ 'assets/images/sonar-text-and-icon-dark-bg.svg' | relative_url }}" alt="Sonar" class="footer-logo logo-dark" />
 			</a>
 			<ul class="icons">
 				{% for key_value in site.socials %}
