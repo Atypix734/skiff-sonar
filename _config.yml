@@ -1,7 +1,7 @@
 title: Sonar (For Skiff)
 subtitle: SMK-37 Elite BLE-MIDI Firmware
 email: ""
-description: Custom Skiff v2.8 patch with BLE-MIDI for the SMK-37 Elite and browser-based WebMIDI flasher.
+description: Open-source Skiff-based firmware (GPL-3.0) with BLE-MIDI and DAW mode for the SMK-37 Elite, distributed as a .fwsc image.
 baseurl: "/skiff-sonar"
 url: "https://atypix734.github.io"
 

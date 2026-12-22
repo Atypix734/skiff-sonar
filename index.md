@@ -2,7 +2,7 @@
 layout: home
 title: Home
 landing-title: 'Sonar (For Skiff)'
-description: 'Custom Skiff v2.8 firmware with BLE-MIDI for the SMK-37 Elite and browser-based WebMIDI flasher.'
+description: 'Open-source Skiff-based firmware (GPL-3.0) with BLE-MIDI and DAW mode for the SMK-37 Elite.'
 image: null
 author: null
 show_tile: false
