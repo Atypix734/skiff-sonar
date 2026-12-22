@@ -1,6 +1,7 @@
-Open-source **GPL-3.0** firmware that adds Bluetooth MIDI and a DAW mode to [Skiff](https://github.com/illuminus5/skiff) for the M-Vave SMK-37. Does NOT work on Skiff for the M-Vave FM-1. Only tested with SMK-37 Elite; SMK-37 Pro untested. Tested Bluetooth hosting with an M-Vave FM-1 running [shrub](https://shrub.audio/) 2.27.
+Open-source **GPL-3.0** firmware that adds Bluetooth MIDI (via the open-source **Optimist** stack) and a DAW mode to [Skiff](https://github.com/illuminus5/skiff) for the M-Vave SMK-37. Does NOT work on Skiff for the M-Vave FM-1. Only tested with SMK-37 Elite; SMK-37 Pro untested. Tested Bluetooth hosting with an M-Vave FM-1 running [shrub](https://shrub.audio/) 2.27.
 
 # Features
+- **Open-Source Bluetooth Stack (Optimist):** Uses Henri David's open-source GPL-3.0 **Optimist** BLE-MIDI stack instead of the proprietary JieLi Bluetooth stack.
 - **Synced Dual Start (`SEQ PLAY` hold >= 0.4 s):** Launches both the SMK-37 and FM-1 sequencers in phase using dynamic BLE queue-delta latency compensation (`ble_tx_delta_ms`).
 - **DAW Mode Soloing (`KNOB BANK + BT`):** Keeps your SMK-37 backing sequence playing internally while routing live keys, arpeggiator notes, Channel 10 drum pads (`notes 36–51`), wheels, faders, and encoders exclusively to the FM-1.
 - **In-Playback Bluetooth Control (`PATCH + BT`):** Allows enabling the Bluetooth radio and connecting as host or device.
@@ -38,7 +39,9 @@ Open-source **GPL-3.0** firmware that adds Bluetooth MIDI and a DAW mode to [Ski
 Flash `skiff-smk37-elite.fwsc` to your SMK-37 Elite (or `skiff-smk37-pro.fwsc` to an SMK-37 Pro) using [`M-Flasher`](https://github.com/jvitkauskas/m-flasher) or `tools/fm1_install.py`, then power-cycle the unit. Do not force-flash `skiff-smk37-elite.fwsc` onto an SMK-37 Pro (or vice versa), since differing GPIO pin mappings can break the screen and button-combo recovery mode.
 
 # Building from Source (Linux / macOS)
-1. Install the JieLi toolchain and required Python packages (`Pillow` and `fonttools`):
+This firmware uses the open-source **Optimist** Bluetooth stack and builds into a standalone `.fwsc` image using the repository's compiler toolchain and Python build scripts:
+
+1. Install the build toolchain (`./tools/get_toolchain.sh`) and required Python packages (`Pillow` and `fonttools`):
    - Debian / Ubuntu:
      ```bash
      ./tools/get_toolchain.sh
@@ -61,4 +64,4 @@ Flash `skiff-smk37-elite.fwsc` to your SMK-37 Elite (or `skiff-smk37-pro.fwsc` t
    *(If using the local `.venv`, activate it first or prefix with `PATH="$PWD/.venv/bin:$PATH"`.)*
 
 # License
-This project is licensed under **GPL-3.0-only**, matching upstream [Skiff](https://github.com/illuminus5/skiff).
+This project is licensed under **GPL-3.0-only**, matching upstream [Skiff](https://github.com/illuminus5/skiff) and the open-source **Optimist** Bluetooth stack.
