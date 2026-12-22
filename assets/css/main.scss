@@ -78,3 +78,38 @@
 	@import 'layout/footer';
 	@import 'layout/wrapper';
 	@import 'layout/menu';
+
+
+// Sonar Logos
+
+#header .brand-logo {
+	display: flex;
+	align-items: center;
+	padding: 0 1.5em;
+	border: 0;
+}
+
+#header .logo-img {
+	height: 28px;
+	width: auto;
+	display: block;
+}
+
+#banner .hero-logo {
+	width: 180px;
+	height: auto;
+	display: block;
+	margin-bottom: 1.5rem;
+}
+
+#footer .footer-brand {
+	display: inline-block;
+	border: 0;
+	margin-bottom: 1.5em;
+}
+
+#footer .footer-logo {
+	height: 28px;
+	width: auto;
+	display: block;
+}
