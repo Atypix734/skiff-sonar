@@ -1,4 +1,4 @@
-Open-source **GPL-3.0** firmware that adds Bluetooth MIDI (via the open-source **Optimist** stack) and a DAW mode to [Skiff](https://github.com/illuminus5/skiff) for the M-Vave SMK-37. Does NOT work on Skiff for the M-Vave FM-1. Only tested with SMK-37 Elite; SMK-37 Pro untested. Tested Bluetooth hosting with an M-Vave FM-1 running [shrub](https://shrub.audio/) 2.27.
+Open-source **GPL-3.0** firmware that adds Bluetooth MIDI (via the open-source **Optimist** stack) and a DAW mode to [Skiff](https://github.com/illuminus5/skiff) for the M-Vave SMK-37. Does NOT work on Skiff for the M-Vave FM-1. Only tested with SMK-37 Elite; SMK-37 Pro untested. Tested Bluetooth hosting with an M-Vave FM-1 running [shrub](https://shrub.audio/).
 
 # Features
 - **Open-Source Bluetooth Stack (Optimist):** Uses Henri David's open-source GPL-3.0 **Optimist** BLE-MIDI stack instead of the proprietary JieLi Bluetooth stack.
