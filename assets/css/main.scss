@@ -113,3 +113,31 @@
 	width: auto;
 	display: block;
 }
+
+// Automatic Light Mode
+
+@media (prefers-color-scheme: light) {
+  body,
+  #wrapper,
+  #main,
+  #footer,
+  #header {
+    background-color: #ffffff;
+    color: #242943;
+  }
+
+  h1, h2, h3, h4, h5, h6,
+  #header nav a[href="#menu"],
+  #footer .copyright,
+  #footer .icons a {
+    color: #242943;
+  }
+
+  #header.alt {
+    background-color: transparent;
+  }
+
+  #banner.major {
+    background-color: #f4f6fb;
+  }
+}
