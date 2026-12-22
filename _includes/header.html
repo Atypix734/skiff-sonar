@@ -4,12 +4,14 @@
 <!-- Header -->
 <header id="header"{% if page.layout == "landing" %} class="alt style2"{% endif %}{% if page.layout == "home" %} class="alt"{% endif %}>
 	<a href="{{ '/' | relative_url }}" class="brand-logo" aria-label="Sonar Home">
- 	 	<picture>
- 			<source srcset="{{ 'assets/images/sonar-text-and-icon-light-bg.svg' | relative_url }}" media="(prefers-color-scheme: light)">
- 	 		<img src="{{ 'assets/images/sonar-text-and-icon-dark-bg.svg' | relative_url }}" alt="Sonar" class="logo-img" />
-  		</picture>
+		<img src="{{ 'assets/images/sonar-text-and-icon-light-bg.svg' | relative_url }}" alt="Sonar" class="logo-img logo-light" />
+		<img src="{{ 'assets/images/sonar-text-and-icon-dark-bg.svg' | relative_url }}" alt="Sonar" class="logo-img logo-dark" />
 	</a>
 	<nav>
+		<button id="theme-toggle" type="button" aria-label="Toggle light or dark mode" title="Toggle theme">
+			<span class="theme-icon-light" aria-hidden="true">☀</span>
+			<span class="theme-icon-dark" aria-hidden="true">☾</span>
+		</button>
 		<a href="#menu">Menu</a>
 	</nav>
 </header>
