@@ -15,13 +15,14 @@
     <!-- Banner -->
     <section id="banner" class="major">
         <div class="inner">
+            <img src="{{ 'assets/images/sonar-full-dark-bg.svg' | relative_url }}" alt="Sonar" class="hero-logo" />
             <header class="major">
                 <h1>{{ page.landing-title }}</h1>
             </header>
             <div class="content">
                 <p style="text-transform: uppercase;">{{ site.description }}</p>
                 <ul class="actions">
-                    <a href="#flasher" class="button next scrolly">Build and Flash</a>
+                    <li><a href="#flasher" class="button next scrolly">Build and Flash</a></li>
                 </ul>
             </div>
         </div>
@@ -45,5 +46,6 @@
     {% include footer.html %}
 
 </body>
+</html>
 
 </html>
