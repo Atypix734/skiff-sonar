@@ -114,35 +114,8 @@
 	display: block;
 }
 
-// Automatic Light Mode
-
-@media (prefers-color-scheme: light) {
-  body,
-  #wrapper,
-  #main,
-  #footer,
-  #header {
-    background-color: #ffffff;
-    color: #242943;
-  }
-
-  h1, h2, h3, h4, h5, h6,
-  #header nav a[href="#menu"],
-  #footer .copyright,
-  #footer .icons a {
-    color: #242943;
-  }
-
-  #header.alt {
-    background-color: transparent;
-  }
-
-  #banner.major {
-    background-color: #f4f6fb;
-  }
-}
-
 // Theme Toggle Button (in header, left of Menu)
+
 #header nav {
 	display: flex;
 	align-items: center;
@@ -168,12 +141,14 @@
 }
 
 // Default (Dark Mode) logo & icon visibility
+
 .logo-light { display: none !important; }
 .logo-dark  { display: block !important; }
 .theme-icon-dark { display: none; }
 .theme-icon-light { display: inline; }
 
 // Light Mode (applied automatically via head script or manually via toggle)
+
 html[data-theme="light"] {
 	.logo-light { display: block !important; }
 	.logo-dark  { display: none !important; }
@@ -275,6 +250,13 @@ html[data-theme="light"] {
 			box-shadow: none;
 			color: #ffffff !important;
 		}
+	}
+
+	// Keep the theme toggle button borderless in light mode
+	#theme-toggle {
+		box-shadow: none;
+		border: 0;
+		background: transparent;
 	}
 
 	progress {
