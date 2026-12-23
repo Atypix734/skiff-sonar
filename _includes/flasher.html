@@ -349,7 +349,6 @@
         for (const input of this.access.inputs.values()) {
           this.seen.add(`${input.name || '?'}${input.state === 'disconnected' ? ' (disconnected)' : ''}`);
           if (input.state === 'disconnected') continue;
-          if (!/fm-1|fmini|smk|elite|mke-p37|starry|felucca|ota|composite|sinco|usb-midi/i.test(input.name || '')) continue;
           const output = outs.find((o) => o.name === input.name && o.state !== 'disconnected');
           if (!output) continue;
           try { await input.open(); await output.open(); } catch (_) { continue; }
@@ -440,7 +439,10 @@
           if (!res.finished) throw new Error('Update loader stopped. Replug USB and click Flash again.');
         } else {
           const dev = await this.find((id) => !IS_OTA(id) && sameModel(id.model, model)) || await this.find((id) => !IS_OTA(id));
-          if (!dev) throw new Error('SMK-37 not found over USB MIDI. Check data cable and close any DAW/MIDI apps.');
+          if (!dev) {
+            const seen = this.seen.size ? ` (MIDI ports seen: ${[...this.seen].join(', ')})` : ' (no MIDI ports detected)';
+            throw new Error('SMK-37 not found over USB MIDI. Check data cable and close any DAW/MIDI apps.' + seen);
+          }
           if (!sameModel(dev.id.model, model)) {
             dev.link.close();
             throw new Error(`Connected device is ${dev.id.text}, but selected firmware is for ${product}.`);
